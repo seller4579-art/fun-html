@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funstat API Tool</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: monospace;
+      padding: 16px;
+      min-height: 100vh;
+    }
+    h1 { color: #58a6ff; text-align: center; font-size: 18px; margin-bottom: 16px; }
+
+    .key-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .key-box label { color: #8b949e; font-size: 12px; display: block; margin-bottom: 6px; }
+    .key-box input {
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e6edf3;
+      padding: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #161b22;
+      color: #8b949e;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .endpoint-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ep-title {
+      color: #3fb950;
+      font-size: 12px;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    .ep-desc { color: #8b949e; font-size: 11px; margin-bottom: 10px; }
+    .ep-inputs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .ep-inputs input {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e6edf3;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .ep-inputs input:focus { border-color: #58a6ff; }
+    .btn {
+      padding: 7px 14px;
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn:hover { background: #2ea043; }
+    .btn:disabled { background: #444; cursor: not-allowed; }
+
+    .result-box {
+      margin-top: 8px;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+    }
+    .copy-btn {
+      margin-top: 6px;
+      padding: 5px 10px;
+      background: #1f6feb;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .key { color: #79c0ff; }
+    .string { color: #a5d6ff; }
+    .number { color: #f2cc60; }
+    .bool { color: #ff7b72; }
+    .null { color: #ff7b72; }
+  </style>
+</head>
+<body>
+
+<h1>⚡ Funstat API Tool</h1>
+
+<!-- Global Key -->
+<div class="key-box">
+  <label>🔑 API Key (JWT Token)</label>
+  <input type="text" id="globalKey" placeholder="Paste your key here..." value="eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiI4NDI5NzI0NTY2IiwianRpIjoiZjQ2ZDk3NTQtODc2Yi00MDZiLWI1YjAtYjc2MmMwYWZjN2ZlIiwiZXhwIjoxODA1MDI2NTg0fQ.KNz4eNLgussiyCD7P0uSVHaQUhy78p3Bh5CeCIq2wSGw-d1_e2z0iuxQHYrv3p7uVdcd3wtTVuOGAYbGFA8bJHuOTI01EvOESwxAUUaoGo6OqFVRlR6LtjeegRnbmqyqpFUb98IEDWFW5ETTbhH8IByVHFVFNNTFVUqawTn2Xkk" />
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('users')">👤 Users</div>
+  <div class="tab" onclick="showTab('groups')">👥 Groups</div>
+  <div class="tab" onclick="showTab('text')">📝 Text</div>
+</div>
+
+<!-- USERS -->
+<div class="section active" id="tab-users">
+
+<!-- resolve_username -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/resolve_username</div>
+    <div class="ep-desc">Username se user info nikalo</div>
+    <div class="ep-inputs">
+      <input type="text" id="ru_username" placeholder="Username (e.g. Boss_Hcrr)" />
+    </div>
+    <button class="btn" onclick="callAPI('resolve_username', 'ru')">🔍 Fetch</button>
+    <div class="result-box" id="ru_result"></div>
+    <button class="copy-btn" id="ru_copy" onclick="copyResult('ru')">📋 Copy</button>
+  </div>
+
+  <!-- basic_info_by_id -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/basic_info_by_id</div>
+    <div class="ep-desc">Telegram ID se basic user info</div>
+    <div class="ep-inputs">
+      <input type="text" id="bi_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('basic_info_by_id', 'bi')">🔍 Fetch</button>
+    <div class="result-box" id="bi_result"></div>
+    <button class="copy-btn" id="bi_copy" onclick="copyResult('bi')">📋 Copy</button>
+  </div>
+
+  <!-- stats_min -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/stats_min</div>
+    <div class="ep-desc">User basic stats (FREE)</div>
+    <div class="ep-inputs">
+      <input type="text" id="sm_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('stats_min', 'sm')">🔍 Fetch</button>
+    <div class="result-box" id="sm_result"></div>
+    <button class="copy-btn" id="sm_copy" onclick="copyResult('sm')">📋 Copy</button>
+  </div>
+
+  <!-- stats -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/stats</div>
+    <div class="ep-desc">Full user stats</div>
+    <div class="ep-inputs">
+      <input type="text" id="st_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('stats', 'st')">🔍 Fetch</button>
+    <div class="result-box" id="st_result"></div>
+    <button class="copy-btn" id="st_copy" onclick="copyResult('st')">📋 Copy</button>
+  </div>
+
+  <!-- groups -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/groups</div>
+    <div class="ep-desc">User ke known groups</div>
+    <div class="ep-inputs">
+      <input type="text" id="ug_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('user_groups', 'ug')">🔍 Fetch</button>
+    <div class="result-box" id="ug_result"></div>
+    <button class="copy-btn" id="ug_copy" onclick="copyResult('ug')">📋 Copy</button>
+  </div>
+
+  <!-- groups_count -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/groups_count</div>
+    <div class="ep-desc">Total group count (FREE)</div>
+    <div class="ep-inputs">
+      <input type="text" id="gc_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('groups_count', 'gc')">🔍 Fetch</button>
+    <div class="result-box" id="gc_result"></div>
+    <button class="copy-btn" id="gc_copy" onclick="copyResult('gc')">📋 Copy</button>
+  </div>
+
+  <!-- names -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/names</div>
+    <div class="ep-desc">Name history (firstname + lastname)</div>
+    <div class="ep-inputs">
+      <input type="text" id="nm_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('names', 'nm')">🔍 Fetch</button>
+    <div class="result-box" id="nm_result"></div>
+    <button class="copy-btn" id="nm_copy" onclick="copyResult('nm')">📋 Copy</button>
+  </div>
+
+  <!-- usernames -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/usernames</div>
+    <div class="ep-desc">Username history</div>
+    <div class="ep-inputs">
+      <input type="text" id="un_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('usernames', 'un')">🔍 Fetch</button>
+    <div class="result-box" id="un_result"></div>
+    <button class="copy-btn" id="un_copy" onclick="copyResult('un')">📋 Copy</button>
+  </div>
+
+<!-- messages_count -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/messages_count</div>
+    <div class="ep-desc">Total messages count (FREE)</div>
+    <div class="ep-inputs">
+      <input type="text" id="mc_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('messages_count', 'mc')">🔍 Fetch</button>
+    <div class="result-box" id="mc_result"></div>
+    <button class="copy-btn" id="mc_copy" onclick="copyResult('mc')">📋 Copy</button>
+  </div>
+
+  <!-- messages -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/messages</div>
+    <div class="ep-desc">User messages</div>
+    <div class="ep-inputs">
+      <input type="text" id="ms_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('messages', 'ms')">🔍 Fetch</button>
+    <div class="result-box" id="ms_result"></div>
+    <button class="copy-btn" id="ms_copy" onclick="copyResult('ms')">📋 Copy</button>
+  </div>
+
+  <!-- reputation -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/reputation</div>
+    <div class="ep-desc">User reputation info (FREE)</div>
+    <div class="ep-inputs">
+      <input type="text" id="rp_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('reputation', 'rp')">🔍 Fetch</button>
+    <div class="result-box" id="rp_result"></div>
+    <button class="copy-btn" id="rp_copy" onclick="copyResult('rp')">📋 Copy</button>
+  </div>
+
+  <!-- username_usage -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/username_usage</div>
+    <div class="ep-desc">Username usage history in channels/groups</div>
+    <div class="ep-inputs">
+      <input type="text" id="uu_username" placeholder="Username (e.g. Boss_Hcrr)" />
+    </div>
+    <button class="btn" onclick="callAPI('username_usage', 'uu')">🔍 Fetch</button>
+    <div class="result-box" id="uu_result"></div>
+    <button class="copy-btn" id="uu_copy" onclick="copyResult('uu')">📋 Copy</button>
+  </div>
+
+  <!-- common_groups_stat -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/common_groups_stat</div>
+    <div class="ep-desc">Common groups with specified user</div>
+    <div class="ep-inputs">
+      <input type="text" id="cg_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('common_groups_stat', 'cg')">🔍 Fetch</button>
+    <div class="result-box" id="cg_result"></div>
+    <button class="copy-btn" id="cg_copy" onclick="copyResult('cg')">📋 Copy</button>
+  </div>
+
+  <!-- stickers -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/stickers</div>
+    <div class="ep-desc">Sticker packs created by user</div>
+    <div class="ep-inputs">
+      <input type="text" id="sk_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('stickers', 'sk')">🔍 Fetch</button>
+    <div class="result-box" id="sk_result"></div>
+    <button class="copy-btn" id="sk_copy" onclick="copyResult('sk')">📋 Copy</button>
+  </div>
+
+  <!-- gifts_relation -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/users/{id}/gifts_relation</div>
+    <div class="ep-desc">Gift relations (sent/received)</div>
+    <div class="ep-inputs">
+      <input type="text" id="gr_id" placeholder="Telegram User ID" />
+    </div>
+    <button class="btn" onclick="callAPI('gifts_relation', 'gr')">🔍 Fetch</button>
+    <div class="result-box" id="gr_result"></div>
+    <button class="copy-btn" id="gr_copy" onclick="copyResult('gr')">📋 Copy</button>
+  </div>
+
+</div>
+
+<!-- GROUPS -->
+<div class="section" id="tab-groups">
+
+  <!-- group info -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/groups/{id}</div>
+
+<div class="ep-desc">Group basic info</div>
+    <div class="ep-inputs">
+      <input type="text" id="gi_id" placeholder="Group ID" />
+    </div>
+    <button class="btn" onclick="callAPI('group_info', 'gi')">🔍 Fetch</button>
+    <div class="result-box" id="gi_result"></div>
+    <button class="copy-btn" id="gi_copy" onclick="copyResult('gi')">📋 Copy</button>
+  </div>
+
+  <!-- group members -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/groups/{id}/members</div>
+    <div class="ep-desc">Group members list</div>
+    <div class="ep-inputs">
+      <input type="text" id="gm_id" placeholder="Group ID" />
+    </div>
+    <button class="btn" onclick="callAPI('group_members', 'gm')">🔍 Fetch</button>
+    <div class="result-box" id="gm_result"></div>
+    <button class="copy-btn" id="gm_copy" onclick="copyResult('gm')">📋 Copy</button>
+  </div>
+
+  <!-- common groups -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/groups/common_groups</div>
+    <div class="ep-desc">Common groups between users</div>
+    <div class="ep-inputs">
+      <input type="text" id="cmg_ids" placeholder="User IDs (comma separated)" />
+    </div>
+    <button class="btn" onclick="callAPI('common_groups', 'cmg')">🔍 Fetch</button>
+    <div class="result-box" id="cmg_result"></div>
+    <button class="copy-btn" id="cmg_copy" onclick="copyResult('cmg')">📋 Copy</button>
+  </div>
+
+</div>
+
+<!-- TEXT -->
+<div class="section" id="tab-text">
+
+  <!-- text search -->
+  <div class="endpoint-card">
+    <div class="ep-title">GET /api/v1/text/search</div>
+    <div class="ep-desc">Search who/when/where wrote specified text</div>
+    <div class="ep-inputs">
+      <input type="text" id="ts_query" placeholder="Text to search..." />
+    </div>
+    <button class="btn" onclick="callAPI('text_search', 'ts')">🔍 Fetch</button>
+    <div class="result-box" id="ts_result"></div>
+    <button class="copy-btn" id="ts_copy" onclick="copyResult('ts')">📋 Copy</button>
+  </div>
+
+</div>
+
+<script>
+  const BASE = 'https://fun-rho-three.vercel.app';
+  const results = {};
+
+  function getKey() {
+    return document.getElementById('globalKey').value.trim();
+  }
+
+  function showTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  async function callAPI(endpoint, prefix) {
+    const key = getKey();
+    if (!key) { alert('Key daalo!'); return; }
+
+    const resultBox = document.getElementById(prefix + '_result');
+    const copyBtn = document.getElementById(prefix + '_copy');
+    resultBox.style.display = 'block';
+    resultBox.innerHTML = '⏳ Loading...';
+    copyBtn.style.display = 'none';
+
+    let url = '';
+
+    try {
+      if (endpoint === 'resolve_username') {
+        const u = document.getElementById('ru_username').value.trim().replace('@','');
+        url = ${BASE}/api/v1/users/resolve_username?key=${key}&username=${u};
+      } else if (endpoint === 'basic_info_by_id') {
+        const id = document.getElementById('bi_id').value.trim();
+        url = ${BASE}/api/v1/users/basic_info_by_id?key=${key}&id=${id};
+      } else if (endpoint === 'stats_min') {
+        const id = document.getElementById('sm_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/stats_min?key=${key};
+      } else if (endpoint === 'stats') {
+        const id = document.getElementById('st_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/stats?key=${key};
+      } else if (endpoint === 'user_groups') {
+        const id = document.getElementById('ug_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/groups?key=${key};
+
+} else if (endpoint === 'groups_count') {
+        const id = document.getElementById('gc_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/groups_count?key=${key};
+      } else if (endpoint === 'names') {
+        const id = document.getElementById('nm_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/names?key=${key};
+      } else if (endpoint === 'usernames') {
+        const id = document.getElementById('un_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/usernames?key=${key};
+      } else if (endpoint === 'messages_count') {
+        const id = document.getElementById('mc_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/messages_count?key=${key};
+      } else if (endpoint === 'messages') {
+        const id = document.getElementById('ms_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/messages?key=${key};
+      } else if (endpoint === 'reputation') {
+        const id = document.getElementById('rp_id').value.trim();
+        url = ${BASE}/api/v1/users/reputation?key=${key}&id=${id};
+      } else if (endpoint === 'username_usage') {
+        const u = document.getElementById('uu_username').value.trim().replace('@','');
+        url = ${BASE}/api/v1/users/username_usage?key=${key}&username=${u};
+      } else if (endpoint === 'common_groups_stat') {
+        const id = document.getElementById('cg_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/common_groups_stat?key=${key};
+      } else if (endpoint === 'stickers') {
+        const id = document.getElementById('sk_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/stickers?key=${key};
+      } else if (endpoint === 'gifts_relation') {
+        const id = document.getElementById('gr_id').value.trim();
+        url = ${BASE}/api/v1/users/${id}/gifts_relation?key=${key};
+      } else if (endpoint === 'group_info') {
+        const id = document.getElementById('gi_id').value.trim();
+        url = ${BASE}/api/v1/groups/${id}?key=${key};
+      } else if (endpoint === 'group_members') {
+        const id = document.getElementById('gm_id').value.trim();
+        url = ${BASE}/api/v1/groups/${id}/members?key=${key};
+      } else if (endpoint === 'common_groups') {
+        const ids = document.getElementById('cmg_ids').value.trim();
+        url = ${BASE}/api/v1/groups/common_groups?key=${key}&ids=${ids};
+      } else if (endpoint === 'text_search') {
+        const q = document.getElementById('ts_query').value.trim();
+        url = ${BASE}/api/v1/text/search?key=${key}&query=${encodeURIComponent(q)};
+      }
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      results[prefix] = JSON.stringify(data, null, 2);
+      resultBox.innerHTML = syntaxHighlight(results[prefix]);
+      copyBtn.style.display = 'inline-block';
+
+    } catch (e) {
+      resultBox.innerHTML = '❌ Error: ' + e.message;
+    }
+  }
+
+  function copyResult(prefix) {
+    if (!results[prefix]) return;
+    navigator.clipboard.writeText(results[prefix]);
+    const btn = document.getElementById(prefix + '_copy');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = '📋 Copy', 2000);
+  }
+
+  function syntaxHighlight(json) {
+    return json.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(\.\d+)?([eE][+-]?\d+)?)/g,
+      match => {
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) return <span class="key">${match}</span>;
+          return <span class="string">${match}</span>;
+        }
+        if (/true|false/.test(match)) return <span class="bool">${match}</span>;
+        if (/null/.test(match)) return <span class="null">${match}</span>;
+        return <span class="number">${match}</span>;
+      }
+    );
+  }
+</script>
+
+</body>
+</html>
